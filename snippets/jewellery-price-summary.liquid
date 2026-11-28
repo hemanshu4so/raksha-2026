@@ -1,0 +1,27 @@
+{%- comment -%}
+  Price + continue-to-review. Price is Shopify-authoritative: the engine shows the
+  resolved variant price and only enables Continue when a valid, available variant
+  and a non-empty name exist. Pass `section`.
+{%- endcomment -%}
+<div class="sj-step sj-cta">
+  <div class="sj-step__eyebrow">Step 6</div>
+  <h2 class="sj-step__title">Your Design</h2>
+
+  <div class="sj-preview__panel" style="margin-top:16px;">
+    <div class="sj-price-row">
+      <span class="sj-price-row__label">Total Price</span>
+      <span class="sj-price" data-sj-total>Select options</span>
+    </div>
+    <div data-sj-breakdown></div>
+
+    <div class="sj-timeline">
+      <div class="sj-timeline__h">Made Especially for You</div>
+      {{ section.settings.manufacturing_copy | default: "Your personalised jewellery is made especially for you. Manufacturing takes 4–5 business days after order confirmation. Courier transit time is additional and depends on the delivery location and courier service." }}
+    </div>
+
+    <button type="button" class="sj-btn" data-sj-continue disabled aria-disabled="true" style="margin-top:18px;">
+      <span data-sj-continue-label>Continue to Final Review</span>
+    </button>
+    <div class="sj-msg" data-sj-msg></div>
+  </div>
+</div>

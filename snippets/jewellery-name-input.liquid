@@ -1,0 +1,12 @@
+{%- comment -%}
+  Name input. Sanitised + length-capped in JS (A–Z, 0–9, space). Pass `section`.
+{%- endcomment -%}
+<div class="sj-step">
+  <div class="sj-step__eyebrow">Step 2</div>
+  <h2 class="sj-step__title">Your Name</h2>
+  <input class="sj-input" data-sj-name-input type="text"
+         maxlength="{{ section.settings.char_limit | default: 20 }}"
+         placeholder="{{ section.settings.name_placeholder | default: 'Enter name' | escape }}"
+         aria-label="Name to personalise" autocomplete="off" style="margin-top:16px;">
+  <div class="sj-charcount"><span data-sj-charcount>0</span> / {{ section.settings.char_limit | default: 20 }}</div>
+</div>

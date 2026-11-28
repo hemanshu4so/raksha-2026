@@ -1,0 +1,8 @@
+{%- comment -%}
+  Silver Ocean — Jewellery Customizer asset loader.
+  Loads the isolated CSS + JS. Browser de-duplicates identical URLs and the JS
+  is guarded per-instance (root.__sj), so including it per-section is safe.
+  Completely separate from raksha-assets.liquid (the Rakhi loader).
+{%- endcomment -%}
+{{ 'silverocean-jewellery.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'silverocean-jewellery.js' | asset_url }}" defer></script>

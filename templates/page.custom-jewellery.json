@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "builder": {
+      "type": "custom-jewellery-builder",
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "show_hero": true,
+        "hero_eyebrow": "Personalised Jewellery",
+        "hero_heading": "Create Something Personal",
+        "hero_description": "Designed by you, handcrafted in Certified 925 Silver.",
+        "char_limit": 20
+      }
+    }
+  },
+  "order": ["builder"]
+}

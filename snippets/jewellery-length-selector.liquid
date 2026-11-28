@@ -1,0 +1,16 @@
+{%- comment -%}
+  Length / bracelet-size selector. Loops `length` blocks (pass `section`).
+  Each length belongs to a category via cat_key and maps to a Shopify variant
+  option value via option_value. The engine marks unavailable combinations.
+{%- endcomment -%}
+<div class="sj-step">
+  <div class="sj-step__eyebrow">Step 5</div>
+  <h2 class="sj-step__title">Length / Size</h2>
+  <div class="sj-lengths" style="margin-top:16px;">
+    {%- for b in section.blocks -%}{%- if b.type == 'length' -%}
+      <div class="sj-length" data-sj-length-opt data-id="{{ b.id }}" data-cat="{{ b.settings.cat_key }}"
+           data-key="{{ b.settings.length_key | default: b.id }}" data-optval="{{ b.settings.option_value | escape }}"
+           {{ b.shopify_attributes }}>{{ b.settings.label | default: 'Length' }}</div>
+    {%- endif -%}{%- endfor -%}
+  </div>
+</div>

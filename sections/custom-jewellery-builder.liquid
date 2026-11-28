@@ -1,0 +1,206 @@
+{%- comment -%}
+  Silver Ocean — Personalised Jewellery Customizer (Necklace / Mangalsutra / Bracelet).
+  Isolated, block-driven, parallel to (and independent of) the Rakhi configurator.
+  Scope: .sj-scope · engine: assets/silverocean-jewellery.js · CSS: assets/silverocean-jewellery.css
+
+  SCAFFOLD — data-free. No products, chains, lengths, fonts or images are hard-coded.
+  Everything is configured from Theme-Editor blocks; chain/base imagery uses image-picker
+  (Shopify Files). With no `category` block wired to a product, the engine renders a
+  clearly-marked PENDING state and keeps Add to Cart disabled.
+
+  Pricing is Shopify-authoritative: each category block points to a real product whose
+  (Chain × Length) variants are serialised below; the client posts only a real variant id.
+{%- endcomment -%}
+
+{% render 'jewellery-assets' %}
+
+{%- assign sid = section.id -%}
+
+{%- comment -%} ---- serialise all configurable data for the engine (empty-safe) ---- {%- endcomment -%}
+<script type="application/json" data-sj-config-data="{{ sid }}">
+{
+  "charLimit": {{ section.settings.char_limit | default: 20 }},
+  "categories": [
+    {%- assign f1 = true -%}
+    {%- for b in section.blocks -%}{%- if b.type == 'category' -%}
+      {%- unless f1 %},{% endunless %}{%- assign f1 = false -%}
+      {%- assign prod = b.settings.product -%}
+      {
+        "id": {{ b.id | json }},
+        "key": {{ b.settings.cat_key | json }},
+        "label": {{ b.settings.label | default: 'Jewellery' | json }},
+        "baseImg": {% if b.settings.base_image != blank %}{{ b.settings.base_image | image_url: width: 900 | json }}{% else %}""{% endif %},
+        "aspect": {{ b.settings.stage_aspect | default: '3/4' | json }},
+        "anchor": {
+          "x": {{ b.settings.name_x | default: 50 }},
+          "y": {{ b.settings.name_y | default: 50 }},
+          "maxW": {{ b.settings.name_max_w | default: 80 }},
+          "px": {{ b.settings.name_base_px | default: 30 }},
+          "rot": {{ b.settings.name_rotate | default: 0 }},
+          "color": {{ b.settings.name_color | default: '#33405f' | json }}
+        },
+        "pending": {% if prod != blank %}false{% else %}true{% endif %},
+        "variants": [
+          {%- if prod != blank -%}
+            {%- assign fv = true -%}
+            {%- for v in prod.variants -%}
+              {%- unless fv %},{% endunless %}{%- assign fv = false -%}
+              { "id": {{ v.id }}, "price": {{ v.price }}, "available": {{ v.available | json }}, "options": {{ v.options | json }} }
+            {%- endfor -%}
+          {%- endif -%}
+        ]
+      }
+    {%- endif -%}{%- endfor -%}
+  ],
+  "chains": [
+    {%- assign f2 = true -%}
+    {%- for b in section.blocks -%}{%- if b.type == 'chain' -%}
+      {%- unless f2 %},{% endunless %}{%- assign f2 = false -%}
+      {
+        "id": {{ b.id | json }},
+        "cat": {{ b.settings.cat_key | json }},
+        "key": {{ b.settings.chain_key | default: b.id | json }},
+        "label": {{ b.settings.label | default: 'Chain' | json }},
+        "optionValue": {{ b.settings.option_value | json }},
+        "img": {% if b.settings.image != blank %}{{ b.settings.image | image_url: width: 700 | json }}{% else %}""{% endif %}
+      }
+    {%- endif -%}{%- endfor -%}
+  ],
+  "lengths": [
+    {%- assign f3 = true -%}
+    {%- for b in section.blocks -%}{%- if b.type == 'length' -%}
+      {%- unless f3 %},{% endunless %}{%- assign f3 = false -%}
+      {
+        "id": {{ b.id | json }},
+        "cat": {{ b.settings.cat_key | json }},
+        "key": {{ b.settings.length_key | default: b.id | json }},
+        "label": {{ b.settings.label | default: 'Length' | json }},
+        "optionValue": {{ b.settings.option_value | json }}
+      }
+    {%- endif -%}{%- endfor -%}
+  ],
+  "fonts": [
+    {%- assign f4 = true -%}
+    {%- for b in section.blocks -%}{%- if b.type == 'font' -%}
+      {%- unless f4 %},{% endunless %}{%- assign f4 = false -%}
+      { "id": {{ b.id | json }}, "label": {{ b.settings.label | default: 'Font' | json }}, "family": {{ b.settings.css_family | json }}, "script": {{ b.settings.is_script | json }} }
+    {%- endif -%}{%- endfor -%}
+  ]
+}
+</script>
+
+<div class="sj-scope" data-sj-config="{{ sid }}">
+
+  {%- if section.settings.show_hero -%}
+  <section class="sj-hero">
+    {%- if section.settings.hero_eyebrow != blank -%}<div class="sj-hero__eyebrow">{{ section.settings.hero_eyebrow }}</div>{%- endif -%}
+    <h1 class="sj-hero__title">{{ section.settings.hero_heading | default: 'Create Something Personal' }}</h1>
+    {%- if section.settings.hero_description != blank -%}<p class="sj-hero__sub">{{ section.settings.hero_description }}</p>{%- endif -%}
+  </section>
+  {%- endif -%}
+
+  <div class="sj-pending">
+    <strong>Customizer configuration pending.</strong> No jewellery category is connected to a Shopify product yet.
+    Add <em>Category</em>, <em>Chain</em>, <em>Length</em> and <em>Font</em> blocks in the Theme Editor and connect each
+    category to its product (with Chain × Length variants) to activate this customizer. Nothing is shown to customers until then.
+  </div>
+
+  <div class="sj-wrap">
+    <div class="sj-layout">
+      <!-- DESKTOP: controls LEFT -->
+      <div class="sj-controls-col">
+        {%- render 'jewellery-category-selector', section: section -%}
+        {%- render 'jewellery-name-input', section: section -%}
+        {%- render 'jewellery-font-selector', section: section -%}
+        {%- render 'jewellery-chain-selector', section: section -%}
+        {%- render 'jewellery-length-selector', section: section -%}
+        {%- render 'jewellery-price-summary', section: section -%}
+      </div>
+      <!-- DESKTOP: sticky preview RIGHT · MOBILE: preview FIRST (order:-1) -->
+      <div class="sj-preview-col">
+        {%- render 'jewellery-live-preview', stage: 'builder' -%}
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE sticky total -->
+  <div class="sj-sticky">
+    <div>
+      <div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--sj-muted);">Total</div>
+      <div class="sj-price" data-sj-total style="font-size:20px;">Select options</div>
+    </div>
+    <button type="button" class="sj-btn" data-sj-continue disabled aria-disabled="true">
+      <span data-sj-continue-label>Review</span>
+    </button>
+  </div>
+
+  {%- render 'jewellery-final-review', section: section -%}
+</div>
+
+{% schema %}
+{
+  "name": "Jewellery Customizer",
+  "tag": "section",
+  "class": "sj-section",
+  "settings": [
+    { "type": "header", "content": "General" },
+    { "type": "range", "id": "char_limit", "min": 5, "max": 30, "step": 1, "label": "Name character limit", "default": 20 },
+    { "type": "text", "id": "name_placeholder", "label": "Name field placeholder", "default": "Enter name" },
+    { "type": "textarea", "id": "manufacturing_copy", "label": "Manufacturing timeline copy", "default": "Your personalised jewellery is made especially for you. Manufacturing takes 4–5 business days after order confirmation. Courier transit time is additional and depends on the delivery location and courier service." },
+    { "type": "header", "content": "Hero" },
+    { "type": "checkbox", "id": "show_hero", "label": "Show hero", "default": true },
+    { "type": "text", "id": "hero_eyebrow", "label": "Eyebrow", "default": "Personalised Jewellery" },
+    { "type": "text", "id": "hero_heading", "label": "Heading", "default": "Create Something Personal" },
+    { "type": "textarea", "id": "hero_description", "label": "Description", "default": "Designed by you, handcrafted in Certified 925 Silver." }
+  ],
+  "blocks": [
+    { "type": "category", "name": "Category", "settings": [
+      { "type": "paragraph", "content": "Connect this category to a Shopify product whose options are Chain × Length. Leave the product empty to keep this category pending." },
+      { "type": "select", "id": "cat_key", "label": "Category key", "default": "necklace", "options": [
+        { "value": "necklace", "label": "Name Necklace" },
+        { "value": "mangalsutra", "label": "Name Mangalsutra" },
+        { "value": "bracelet", "label": "Name Bracelet" }
+      ] },
+      { "type": "text", "id": "label", "label": "Display label", "default": "Name Necklace" },
+      { "type": "product", "id": "product", "label": "Shopify product (Chain × Length variants)" },
+      { "type": "image_picker", "id": "base_image", "label": "Base / name-plate image (transparent PNG)" },
+      { "type": "text", "id": "stage_aspect", "label": "Preview aspect ratio", "default": "3/4" },
+      { "type": "header", "content": "Name position (deterministic anchor)" },
+      { "type": "range", "id": "name_x", "min": 0, "max": 100, "step": 1, "label": "Name X %", "default": 50 },
+      { "type": "range", "id": "name_y", "min": 0, "max": 100, "step": 1, "label": "Name Y %", "default": 50 },
+      { "type": "range", "id": "name_max_w", "min": 20, "max": 100, "step": 1, "label": "Name max width %", "default": 80 },
+      { "type": "range", "id": "name_base_px", "min": 10, "max": 80, "step": 1, "label": "Name base font size (px)", "default": 30 },
+      { "type": "range", "id": "name_rotate", "min": -20, "max": 20, "step": 1, "label": "Name rotation (deg)", "default": 0 },
+      { "type": "color", "id": "name_color", "label": "Name colour", "default": "#33405f" }
+    ] },
+    { "type": "chain", "name": "Chain", "settings": [
+      { "type": "select", "id": "cat_key", "label": "Belongs to category", "default": "necklace", "options": [
+        { "value": "necklace", "label": "Name Necklace" },
+        { "value": "mangalsutra", "label": "Name Mangalsutra" },
+        { "value": "bracelet", "label": "Name Bracelet" }
+      ] },
+      { "type": "text", "id": "label", "label": "Chain label", "default": "Chain" },
+      { "type": "text", "id": "chain_key", "label": "Chain key (stable id)", "info": "Short slug used in the order + preview link, e.g. cable." },
+      { "type": "text", "id": "option_value", "label": "Shopify variant option value", "info": "Must match the product's Chain option value exactly, e.g. Cable." },
+      { "type": "image_picker", "id": "image", "label": "Chain image (transparent PNG; mangalsutra beads in-asset)" }
+    ] },
+    { "type": "length", "name": "Length / Size", "settings": [
+      { "type": "select", "id": "cat_key", "label": "Belongs to category", "default": "necklace", "options": [
+        { "value": "necklace", "label": "Name Necklace" },
+        { "value": "mangalsutra", "label": "Name Mangalsutra" },
+        { "value": "bracelet", "label": "Name Bracelet" }
+      ] },
+      { "type": "text", "id": "label", "label": "Length / size label", "default": "18\"" },
+      { "type": "text", "id": "length_key", "label": "Length key (stable id)", "info": "Short slug, e.g. 18in." },
+      { "type": "text", "id": "option_value", "label": "Shopify variant option value", "info": "Must match the product's Length/Size option value exactly." }
+    ] },
+    { "type": "font", "name": "Font", "settings": [
+      { "type": "text", "id": "label", "label": "Font label", "default": "Classic Serif" },
+      { "type": "text", "id": "css_family", "label": "CSS font-family", "default": "'SJFont1', serif", "info": "Use the self-hosted slots SJFont1..4 (declared in CSS) once the licensed .woff2 files are added." },
+      { "type": "checkbox", "id": "is_script", "label": "Script font (title-case the name)", "default": false }
+    ] }
+  ],
+  "max_blocks": 50,
+  "presets": [ { "name": "Jewellery Customizer" } ]
+}
+{% endschema %}

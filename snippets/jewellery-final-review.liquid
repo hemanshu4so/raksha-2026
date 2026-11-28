@@ -1,0 +1,33 @@
+{%- comment -%}
+  Mandatory final design review (modal). Shows the exact reviewed configuration;
+  Confirm submits precisely what is shown. Pass `section`.
+{%- endcomment -%}
+<div class="sj-review" data-sj-review data-open="false" role="dialog" aria-modal="true" aria-label="Review your design">
+  <div class="sj-review__panel">
+    <div class="sj-review__preview">
+      {%- render 'jewellery-live-preview', stage: 'review' -%}
+    </div>
+    <div class="sj-review__details">
+      <h3 class="sj-review__title">Review Your Design</h3>
+      <div class="sj-review__spec"><span>Category</span><span data-sj-spec="category"></span></div>
+      <div class="sj-review__spec"><span>Name</span><span data-sj-spec="name"></span></div>
+      <div class="sj-review__spec"><span>Font</span><span data-sj-spec="font"></span></div>
+      <div class="sj-review__spec"><span>Chain</span><span data-sj-spec="chain"></span></div>
+      <div class="sj-review__spec"><span>Length / Size</span><span data-sj-spec="length"></span></div>
+      <div class="sj-review__spec"><span>Price</span><span data-sj-spec="price"></span></div>
+
+      <div class="sj-timeline">
+        <div class="sj-timeline__h">Made Especially for You</div>
+        {{ section.settings.manufacturing_copy | default: "Your personalised jewellery is made especially for you. Manufacturing takes 4–5 business days after order confirmation. Courier transit time is additional and depends on the delivery location and courier service." }}
+      </div>
+
+      <div class="sj-review__actions">
+        <button type="button" class="sj-btn sj-btn--ghost" data-sj-review-edit>Edit My Design</button>
+        <button type="button" class="sj-btn" data-sj-confirm>
+          <span data-sj-confirm-label>Confirm Design &amp; Add to Cart</span>
+        </button>
+      </div>
+      <div class="sj-msg" data-sj-msg></div>
+    </div>
+  </div>
+</div>

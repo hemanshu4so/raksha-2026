@@ -1,0 +1,17 @@
+{%- comment -%}
+  Font selector — four self-hosted font blocks. Pass `section`.
+  css_family references the stable @font-face names (SJFont1..4) declared in CSS.
+{%- endcomment -%}
+<div class="sj-step">
+  <div class="sj-step__eyebrow">Step 3</div>
+  <h2 class="sj-step__title">Font</h2>
+  <div class="sj-fonts" style="margin-top:16px;">
+    {%- for b in section.blocks -%}{%- if b.type == 'font' -%}
+      <div class="sj-font" data-sj-font data-id="{{ b.id }}" data-family="{{ b.settings.css_family | escape }}"
+           data-script="{{ b.settings.is_script }}" {{ b.shopify_attributes }}>
+        <div class="sj-font__aa" style="font-family:{{ b.settings.css_family }};">Aa</div>
+        <div class="sj-font__label">{{ b.settings.label | default: 'Font' }}</div>
+      </div>
+    {%- endif -%}{%- endfor -%}
+  </div>
+</div>

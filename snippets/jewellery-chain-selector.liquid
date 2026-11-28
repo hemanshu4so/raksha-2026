@@ -1,0 +1,20 @@
+{%- comment -%}
+  Chain selector. Loops `chain` blocks (pass `section`). Each chain belongs to a
+  category via cat_key and maps to a Shopify variant option value via option_value.
+  All chains are rendered; the engine shows only the active category's chains.
+  Chain image = an image-picker block setting (Shopify Files), never a baked asset.
+{%- endcomment -%}
+<div class="sj-step">
+  <div class="sj-step__eyebrow">Step 4</div>
+  <h2 class="sj-step__title">Choose Chain</h2>
+  <div class="sj-chains" style="margin-top:16px;">
+    {%- for b in section.blocks -%}{%- if b.type == 'chain' -%}
+      <div class="sj-chain" data-sj-chain-opt data-id="{{ b.id }}" data-cat="{{ b.settings.cat_key }}"
+           data-key="{{ b.settings.chain_key | default: b.id }}" data-optval="{{ b.settings.option_value | escape }}"
+           {{ b.shopify_attributes }}>
+        <div class="sj-chain__img"{% if b.settings.image != blank %} style="background-image:url({{ b.settings.image | image_url: width: 500 }});"{% endif %}></div>
+        <div class="sj-chain__label">{{ b.settings.label | default: 'Chain' }}</div>
+      </div>
+    {%- endif -%}{%- endfor -%}
+  </div>
+</div>

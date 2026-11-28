@@ -1,0 +1,15 @@
+{%- comment -%}
+  Category selector. Loops `category` blocks (pass `section`).
+  cat_key identifies the category to the engine (necklace / mangalsutra / bracelet).
+{%- endcomment -%}
+<div class="sj-step">
+  <div class="sj-step__eyebrow">Step 1</div>
+  <h2 class="sj-step__title">Choose Your Jewellery</h2>
+  <div class="sj-cats" style="margin-top:16px;">
+    {%- for b in section.blocks -%}{%- if b.type == 'category' -%}
+      <div class="sj-cat" data-sj-cat data-id="{{ b.id }}" data-key="{{ b.settings.cat_key }}" {{ b.shopify_attributes }}>
+        <div class="sj-cat__label">{{ b.settings.label | default: 'Category' }}</div>
+      </div>
+    {%- endif -%}{%- endfor -%}
+  </div>
+</div>

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Silver Ocean — shared live-preview stage.
+  Rendered in THREE places with the same markup so the preview is identical
+  everywhere: the builder, the final review, and preview-mode reconstruction.
+  Pass `stage` = "builder" or "review".
+  Layers (z-order): base image -> selected chain image -> name text overlay.
+  The JS (silverocean-jewellery.js) sets sources, name text, position and scale.
+{%- endcomment -%}
+<div class="sj-preview__panel">
+  {%- unless stage == 'review' -%}<div class="sj-preview__label">Live Preview</div>{%- endunless -%}
+  <div class="sj-stage" data-sj-stage="{{ stage | default: 'builder' }}">
+    <img class="sj-stage__layer" data-sj-base alt="" style="display:none" loading="lazy">
+    <img class="sj-stage__layer" data-sj-chain alt="" style="display:none" loading="lazy">
+    <span class="sj-stage__name" data-sj-name>NAME</span>
+  </div>
+  {%- unless stage == 'review' -%}<div class="sj-preview__caption" data-sj-caption></div>{%- endunless -%}
+</div>
