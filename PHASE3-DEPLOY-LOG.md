@@ -43,6 +43,18 @@ Every deployed hash equals the committed GitHub source hash → byte-exact deplo
 - Customizer remains **pending/data-free**: no products, chains, lengths, prices, fonts or images wired (Blueprint §H still outstanding).
 - Fonts `assets/sj-font-01..04.woff2` not present (licensed files pending) — `@font-face` falls back gracefully.
 
-## Preview (once a Page is bound to the template)
-- Theme preview root: `https://silverocean.co.in/?preview_theme_id=190698750204`
-- Customizer page: `https://silverocean.co.in/pages/custom-jewellery?preview_theme_id=190698750204`
+## Preview page (M3-deploy addendum, 28 Nov 2026)
+- Existing page `custom-jewellery` (`gid://shopify/Page/136572928252`) is bound to the OLD `design-your-own` template and was NOT touched.
+- Created one new draft preview page (approved, Option 2):
+  - **Page ID:** `gid://shopify/Page/168286716156`
+  - **Title:** Custom Jewellery DEV Preview · **Handle:** `custom-jewellery-dev`
+  - **Template:** `custom-jewellery` (→ `templates/page.custom-jewellery.json`)
+  - **Visibility:** unpublished (`isPublished: false`)
+- Store myshopify domain: `iephyz-fj.myshopify.com`.
+- Preview URL (DEV theme): `https://iephyz-fj.myshopify.com/pages/custom-jewellery-dev?preview_theme_id=190698750204`
+
+### Render result — BLOCKED by unpublished page
+- `theme_screenshot` of the preview URL (desktop + mobile) returned the theme's **404 page** ("This page has wandered off").
+- Cause: Shopify returns 404 for an **unpublished** page on the storefront, even through a theme-preview URL. The customizer section therefore did not render.
+- Per the standing instruction, the page was NOT published. A live storefront screenshot of the pending state requires either publishing the page (declined) or viewing via the authenticated Admin theme-editor preview (not capturable by `theme_screenshot`).
+- Static verification (file hashes, schema/template JSON validity, commit acceptance, pending wiring, Rakhi/cart-drawer/live integrity) remains the authoritative evidence that the scaffold deployed correctly.
