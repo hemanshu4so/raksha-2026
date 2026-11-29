@@ -35,6 +35,12 @@
 .sj-scope img{max-width:100%;display:block;}
 .sj-scope ::selection{background:var(--sj-gold);color:var(--sj-navy);}
 
+/* ---- DEVELOPMENT-ONLY banner + payload preview (only rendered when dev_mock_mode is on) ---- */
+.sj-devbanner{margin:0;padding:12px 18px;background:repeating-linear-gradient(45deg,#8a1c1c,#8a1c1c 14px,#a52222 14px,#a52222 28px);
+  color:#fff;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:center;}
+.sj-dev-payload{margin-top:14px;padding:12px;background:#0b1220;color:#8ad6a0;border-radius:6px;font-size:11px;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;}
+
 /* ---- pending / empty-config notice (shown when no categories are configured) ---- */
 .sj-pending{display:none;margin:24px auto;max-width:760px;padding:20px 22px;border:1px dashed var(--sj-gold);
   background:#fff9e6;color:var(--sj-navy);font-size:14px;line-height:1.5;border-radius:6px;}

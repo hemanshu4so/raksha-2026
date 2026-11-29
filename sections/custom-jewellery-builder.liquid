@@ -16,10 +16,21 @@
 
 {%- assign sid = section.id -%}
 
+{%- comment -%}
+  DEV-ONLY mock mode. Active only when the `dev_mock_mode` setting is ON *and* no category
+  is wired to a real product — so connecting any real product auto-disables mock. This can only
+  be turned on from the Theme Editor on this (DEV) theme's page; it defaults off everywhere else.
+{%- endcomment -%}
+{%- assign has_any_product = false -%}
+{%- for b in section.blocks -%}{%- if b.type == 'category' and b.settings.product != blank -%}{%- assign has_any_product = true -%}{%- endif -%}{%- endfor -%}
+{%- assign dev_on = false -%}
+{%- if section.settings.dev_mock_mode and has_any_product == false -%}{%- assign dev_on = true -%}{%- endif -%}
+
 {%- comment -%} ---- serialise all configurable data for the engine (empty-safe) ---- {%- endcomment -%}
 <script type="application/json" data-sj-config-data="{{ sid }}">
 {
   "charLimit": {{ section.settings.char_limit | default: 20 }},
+  "dev": {{ dev_on | json }},
   "categories": [
     {%- assign f1 = true -%}
     {%- for b in section.blocks -%}{%- if b.type == 'category' -%}
@@ -39,7 +50,7 @@
           "rot": {{ b.settings.name_rotate | default: 0 }},
           "color": {{ b.settings.name_color | default: '#33405f' | json }}
         },
-        "pending": {% if prod != blank %}false{% else %}true{% endif %},
+        "pending": {% if prod != blank %}false{% elsif dev_on %}false{% else %}true{% endif %},
         "variants": [
           {%- if prod != blank -%}
             {%- assign fv = true -%}
@@ -47,6 +58,16 @@
               {%- unless fv %},{% endunless %}{%- assign fv = false -%}
               { "id": {{ v.id }}, "price": {{ v.price }}, "available": {{ v.available | json }}, "options": {{ v.options | json }} }
             {%- endfor -%}
+          {%- elsif dev_on -%}
+            {%- comment -%} DEV-ONLY synthesised variants: cartesian of this category's chain x length blocks. No real price (0 + devMock flag) and a mock id; Add to Cart is disabled in dev. {%- endcomment -%}
+            {%- assign fv = true -%}
+            {%- for cb in section.blocks -%}{%- if cb.type == 'chain' and cb.settings.cat_key == b.settings.cat_key -%}
+              {%- for lb in section.blocks -%}{%- if lb.type == 'length' and lb.settings.cat_key == b.settings.cat_key -%}
+                {%- unless fv %},{% endunless %}{%- assign fv = false -%}
+                {%- capture vid -%}devmock-{{ cb.settings.chain_key | default: cb.id }}-{{ lb.settings.length_key | default: lb.id }}{%- endcapture -%}
+                { "id": {{ vid | json }}, "price": 0, "available": true, "devMock": true, "options": [{{ cb.settings.option_value | json }}, {{ lb.settings.option_value | json }}] }
+              {%- endif -%}{%- endfor -%}
+            {%- endif -%}{%- endfor -%}
           {%- endif -%}
         ]
       }
@@ -90,6 +111,8 @@
 </script>
 
 <div class="sj-scope" data-sj-config="{{ sid }}">
+
+  {%- if dev_on -%}<div class="sj-devbanner">Development preview — mock data, no real prices. Ordering disabled. Not for production.</div>{%- endif -%}
 
   {%- if section.settings.show_hero -%}
   <section class="sj-hero">
@@ -144,6 +167,7 @@
   "class": "sj-section",
   "settings": [
     { "type": "header", "content": "General" },
+    { "type": "checkbox", "id": "dev_mock_mode", "label": "DEVELOPMENT ONLY — load mock data", "default": false, "info": "Never enable on a live/production page. Loads placeholder categories/chains/lengths/fonts with no real price; Add to Cart stays disabled. Auto-disables once a category is connected to a real product." },
     { "type": "range", "id": "char_limit", "min": 5, "max": 30, "step": 1, "label": "Name character limit", "default": 20 },
     { "type": "text", "id": "name_placeholder", "label": "Name field placeholder", "default": "Enter name" },
     { "type": "textarea", "id": "manufacturing_copy", "label": "Manufacturing timeline copy", "default": "Your personalised jewellery is made especially for you. Manufacturing takes 4–5 business days after order confirmation. Courier transit time is additional and depends on the delivery location and courier service." },

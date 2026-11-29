@@ -190,13 +190,15 @@
       var capEl = $('[data-sj-caption]');
       if (capEl && cat) { capEl.textContent = cat.label + (ch ? ' · ' + ch.label : ''); }
 
-      // price + availability
+      // price + availability. In dev-mock mode there is no real price (no product
+      // is connected), so we show a neutral placeholder instead of a fabricated amount.
       var v = resolveVariant();
-      var priceTxt = v ? money(v.price) : 'Select options';
+      var priceTxt = v ? (D.dev ? '—' : money(v.price)) : 'Select options';
       $$('[data-sj-total]').forEach(function (t) { t.textContent = priceTxt; });
       var bd = $('[data-sj-breakdown]');
       if (bd && v) {
-        bd.innerHTML = '<div class="sj-breakdown__row"><span>' + esc(cat.label) + '</span><span>' + esc(money(v.price)) + '</span></div>';
+        var pv = D.dev ? 'Set by Shopify variant' : esc(money(v.price));
+        bd.innerHTML = '<div class="sj-breakdown__row"><span>' + esc(cat.label) + '</span><span>' + pv + '</span></div>';
       }
       setAdd(isValid());
     }
@@ -263,7 +265,7 @@
       setSpec('font', font ? font.label : '');
       setSpec('chain', ch ? ch.label : '');
       setSpec('length', ln ? ln.label : '');
-      setSpec('price', v ? money(v.price) : '');
+      setSpec('price', v ? (D.dev ? '— (set by Shopify variant)' : money(v.price)) : '');
       if (review) { review.setAttribute('data-open', 'true'); }
     }
     function closeReview() { if (review) { review.setAttribute('data-open', 'false'); } }
@@ -276,6 +278,7 @@
     /* ---------- add to cart (gated marker keeps Rakhi/others untouched) ---------- */
     var busy = false;
     $$('[data-sj-confirm]').forEach(function (b) { b.addEventListener('click', addToCart); });
+    if (D.dev) { confirmLabel('Preview Only — Cart Disabled (dev)'); }
 
     function buildPreviewUrl(cfgId) {
       var cat = activeCat(), ch = activeChain(), ln = activeLength(), font = activeFont();
@@ -314,6 +317,17 @@
       props['_preview_url'] = buildPreviewUrl(cfgId);
 
       var items = [{ id: v.id, quantity: 1, properties: props }];
+
+      // DEV-MOCK: the cart-property architecture is fully built, but real ordering
+      // stays disabled until real Shopify products/variants exist. Show the exact
+      // line-item payload that WOULD be posted; never hit /cart/add.js with a mock id.
+      if (D.dev) {
+        busy = false; confirmLabel('Preview Only — Cart Disabled (dev)');
+        var dp = $('[data-sj-dev-payload]');
+        if (dp) { dp.hidden = false; dp.textContent = JSON.stringify({ items: items }, null, 2); }
+        msg('Development preview — Add to Cart is disabled until real Shopify products exist. The exact line-item payload is shown below.', true);
+        return;
+      }
 
       fetch('/cart/add.js', {
         method: 'POST',

@@ -2,16 +2,282 @@
   "sections": {
     "builder": {
       "type": "custom-jewellery-builder",
-      "blocks": {},
-      "block_order": [],
+      "blocks": {
+        "cat_nl": {
+          "type": "category",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "Custom Name Necklace",
+            "stage_aspect": "3/4",
+            "name_x": 50,
+            "name_y": 52,
+            "name_max_w": 70,
+            "name_base_px": 30,
+            "name_rotate": 0,
+            "name_color": "#33405f"
+          }
+        },
+        "cat_ms": {
+          "type": "category",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "Custom Name Mangalsutra",
+            "stage_aspect": "3/4",
+            "name_x": 50,
+            "name_y": 50,
+            "name_max_w": 65,
+            "name_base_px": 28,
+            "name_rotate": 0,
+            "name_color": "#1c1c1c"
+          }
+        },
+        "cat_br": {
+          "type": "category",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "Custom Name Bracelet",
+            "stage_aspect": "4/3",
+            "name_x": 50,
+            "name_y": 50,
+            "name_max_w": 60,
+            "name_base_px": 26,
+            "name_rotate": 0,
+            "name_color": "#33405f"
+          }
+        },
+        "fn1": {
+          "type": "font",
+          "settings": {
+            "label": "Dev Serif",
+            "css_family": "Georgia, 'Times New Roman', serif",
+            "is_script": false
+          }
+        },
+        "fn2": {
+          "type": "font",
+          "settings": {
+            "label": "Dev Sans",
+            "css_family": "'Helvetica Neue', Arial, sans-serif",
+            "is_script": false
+          }
+        },
+        "fn3": {
+          "type": "font",
+          "settings": {
+            "label": "Dev Script",
+            "css_family": "'Snell Roundhand', 'Segoe Script', cursive",
+            "is_script": true
+          }
+        },
+        "fn4": {
+          "type": "font",
+          "settings": {
+            "label": "Dev Mono",
+            "css_family": "'Courier New', monospace",
+            "is_script": false
+          }
+        },
+        "ch_nl_cable": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "Cable",
+            "chain_key": "cable",
+            "option_value": "Cable"
+          }
+        },
+        "ch_nl_rope": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "Rope",
+            "chain_key": "rope",
+            "option_value": "Rope"
+          }
+        },
+        "ch_nl_box": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "Box",
+            "chain_key": "box",
+            "option_value": "Box"
+          }
+        },
+        "ch_ms_sl": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "Single-line",
+            "chain_key": "sl",
+            "option_value": "Single-line"
+          }
+        },
+        "ch_ms_dl": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "Double-line",
+            "chain_key": "dl",
+            "option_value": "Double-line"
+          }
+        },
+        "ch_ms_trad": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "Traditional",
+            "chain_key": "trad",
+            "option_value": "Traditional"
+          }
+        },
+        "ch_br_cable": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "Cable",
+            "chain_key": "bcable",
+            "option_value": "Cable"
+          }
+        },
+        "ch_br_rope": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "Rope",
+            "chain_key": "brope",
+            "option_value": "Rope"
+          }
+        },
+        "ch_br_fig": {
+          "type": "chain",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "Figaro",
+            "chain_key": "bfigaro",
+            "option_value": "Figaro"
+          }
+        },
+        "ln_nl_16": {
+          "type": "length",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "16\"",
+            "length_key": "16in",
+            "option_value": "16\""
+          }
+        },
+        "ln_nl_18": {
+          "type": "length",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "18\"",
+            "length_key": "18in",
+            "option_value": "18\""
+          }
+        },
+        "ln_nl_20": {
+          "type": "length",
+          "settings": {
+            "cat_key": "necklace",
+            "label": "20\"",
+            "length_key": "20in",
+            "option_value": "20\""
+          }
+        },
+        "ln_ms_18": {
+          "type": "length",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "18\"",
+            "length_key": "m18",
+            "option_value": "18\""
+          }
+        },
+        "ln_ms_20": {
+          "type": "length",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "20\"",
+            "length_key": "m20",
+            "option_value": "20\""
+          }
+        },
+        "ln_ms_24": {
+          "type": "length",
+          "settings": {
+            "cat_key": "mangalsutra",
+            "label": "24\"",
+            "length_key": "m24",
+            "option_value": "24\""
+          }
+        },
+        "ln_br_s": {
+          "type": "length",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "S",
+            "length_key": "s",
+            "option_value": "S"
+          }
+        },
+        "ln_br_m": {
+          "type": "length",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "M",
+            "length_key": "m",
+            "option_value": "M"
+          }
+        },
+        "ln_br_l": {
+          "type": "length",
+          "settings": {
+            "cat_key": "bracelet",
+            "label": "L",
+            "length_key": "l",
+            "option_value": "L"
+          }
+        }
+      },
+      "block_order": [
+        "cat_nl",
+        "cat_ms",
+        "cat_br",
+        "fn1",
+        "fn2",
+        "fn3",
+        "fn4",
+        "ch_nl_cable",
+        "ch_nl_rope",
+        "ch_nl_box",
+        "ch_ms_sl",
+        "ch_ms_dl",
+        "ch_ms_trad",
+        "ch_br_cable",
+        "ch_br_rope",
+        "ch_br_fig",
+        "ln_nl_16",
+        "ln_nl_18",
+        "ln_nl_20",
+        "ln_ms_18",
+        "ln_ms_20",
+        "ln_ms_24",
+        "ln_br_s",
+        "ln_br_m",
+        "ln_br_l"
+      ],
       "settings": {
+        "dev_mock_mode": true,
         "show_hero": true,
-        "hero_eyebrow": "Personalised Jewellery",
+        "hero_eyebrow": "Personalised Jewellery (DEV)",
         "hero_heading": "Create Something Personal",
-        "hero_description": "Designed by you, handcrafted in Certified 925 Silver.",
+        "hero_description": "Development preview on mock data.",
         "char_limit": 20
       }
     }
   },
-  "order": ["builder"]
+  "order": [
+    "builder"
+  ]
 }
