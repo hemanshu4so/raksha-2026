@@ -1,0 +1,295 @@
+{% comment %}
+  Silver Ocean — Direction C custom cart drawer (PAGE 7).
+  A NEW drawer layer rendered on top of the theme's cart logic. It does NOT reuse the
+  app drawer markup/styling (that drawer is reverted to stock and hidden via CSS).
+  Cart mutations go straight to Shopify's AJAX API (/cart.js, /cart/change.js), so the
+  existing cart quantity-update, remove-item and checkout all keep working.
+{% endcomment %}
+{%- assign so_dd = settings.so_cart_delivery_days | default: 4 -%}
+{%- assign so_secs = so_dd | times: 86400 -%}
+{%- assign so_deliv = 'now' | date: '%s' | plus: so_secs | date: '%a %d %b' -%}
+<div class="so-cartdrawer" data-so-cartdrawer aria-hidden="true" data-money-format="{{ shop.money_format | escape }}">
+  <div class="so-cartdrawer__overlay" data-so-cartdrawer-close></div>
+  <aside class="so-cartdrawer__panel" role="dialog" aria-modal="true" aria-label="Your cart">
+
+    <header class="so-cartdrawer__head">
+      <span class="so-cartdrawer__title">Your Cart (<span data-so-count>{{ cart.item_count }}</span>)</span>
+      <button type="button" class="so-cartdrawer__close" data-so-cartdrawer-close aria-label="Close cart">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </header>
+
+    <div class="so-cartdrawer__strip">
+      <span>{{ settings.so_cart_band_cert | default: 'Certificate Included' }}</span>
+      <span>{{ settings.so_cart_band_gift | default: 'Gift Box Included' }}</span>
+    </div>
+
+    <div class="so-cartdrawer__body">
+      <div class="so-cartdrawer__items" data-so-items aria-live="polite"></div>
+
+      <p class="so-cartdrawer__empty" data-so-empty hidden>Your cart is empty.</p>
+
+      <div class="so-cartdrawer__extras" data-so-extras>
+        <div class="so-cartdrawer__deliv">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5h10v8.5H3z"/><path d="M13 10.5h4l3.2 3v2.5H13z"/><circle cx="7" cy="17" r="1.7"/><circle cx="17.5" cy="17" r="1.7"/></svg>
+          <span>Estimated delivery <strong data-so-cart-deliver data-lead-days="{{ so_dd }}">{{ so_deliv }}</strong></span>
+        </div>
+
+        {%- if settings.so_cart_upsell_enable -%}
+          {%- assign so_up1 = settings.so_cart_upsell_product_1 -%}
+          {%- assign so_up2 = settings.so_cart_upsell_product_2 -%}
+          {%- if so_up1 != blank or so_up2 != blank -%}
+          <div class="so-cartdrawer__addons" data-so-addons>
+            <div class="so-cartdrawer__addons-h">Add a finishing touch</div>
+            {%- for i in (1..2) -%}
+              {%- if i == 1 -%}{%- assign so_p = so_up1 -%}{%- else -%}{%- assign so_p = so_up2 -%}{%- endif -%}
+              {%- if so_p != blank -%}
+                {%- assign so_v = so_p.selected_or_first_available_variant -%}
+                {%- if so_v != blank and so_v.available -%}
+                  <div class="so-cartdrawer__addon" data-so-addon-variant="{{ so_v.id }}" role="button" tabindex="0" aria-label="Add {{ so_p.title | escape }} to cart">
+                    <span class="so-cartdrawer__chk" aria-hidden="true"></span>
+                    <span class="so-cartdrawer__addon-t">{{ so_p.title }}</span>
+                    <span class="so-cartdrawer__addon-p">{{ so_v.price | money }}</span>
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+
+    <footer class="so-cartdrawer__foot" data-so-foot>
+      <div class="so-cartdrawer__sub">
+        <span class="so-cartdrawer__sub-l">Subtotal</span>
+        <span class="so-cartdrawer__sub-v" data-so-subtotal>{{ cart.total_price | money }}</span>
+      </div>
+      {%- comment -%} Checkout uses the SAME native form the theme used (action=cart, name="checkout"),
+         so the Breeze/Kavach SDK intercepts it and opens its checkout — not Shopify's native checkout.
+         Do NOT replace with a /checkout redirect (that would bypass Breeze). {%- endcomment -%}
+      <form action="{{ routes.cart_url }}" method="post" class="so-cartdrawer__checkout-form">
+        {%- comment -%} Checkout button copied byte-for-byte from the theme's original cart drawer
+           (snippets/site-template.liquid) so the Breeze/Kavach SDK intercepts it exactly as before. {%- endcomment -%}
+        {% comment %}\n<button class="btn cart-modal__btn cart-modal__btn--checkout so-cartdrawer__checkout" type="submit" name="checkout">
+          {{ 'cart.general.checkout' | t }}
+        </button>\n{% endcomment %}
+{% render 'flexype-button', type: 'checkout' %}
+      </form>
+      <div class="so-cartdrawer__shipnote">Free Shipping &amp; Gift Packaging Included</div>
+    </footer>
+
+  </aside>
+</div>
+
+<style>
+  /* Custom jewellery line details — new .so-sj-* classes only; used exclusively by jewellery lines. */
+  .so-sj-spec{margin:6px 0 2px;padding:8px 10px;background:#f6f5f1;border-radius:5px;font-size:11.5px;line-height:1.5;}
+  .so-sj-row{display:flex;justify-content:space-between;gap:10px;}
+  .so-sj-row span:first-child{color:#8a8a8a;}
+  .so-sj-row span:last-child{color:#0a1f44;font-weight:500;text-align:right;}
+  .so-sj-preview{display:inline-block;margin-top:6px;font-size:11px;color:#0a1f44;text-decoration:underline;}
+</style>
+
+<script>
+{% raw %}
+(function () {
+  if (window.__soDrawerInit) return; window.__soDrawerInit = true;
+
+  var rootEl = document.querySelector('[data-so-cartdrawer]');
+  var moneyFormat = (rootEl && rootEl.getAttribute('data-money-format')) || 'Rs. {{amount}}';
+  var moneyRx = new RegExp('\\{\\{\\s*(\\w+)\\s*\\}\\}');
+
+  function formatMoney(cents) {
+    if (typeof cents === 'string') cents = cents.replace('.', '');
+    var fmt = moneyFormat;
+    var m = fmt.match(moneyRx);
+    var key = m ? m[1] : 'amount';
+    function build(precision, thousands, decimal) {
+      thousands = thousands || ','; decimal = decimal || '.';
+      var n = (cents / 100).toFixed(precision);
+      var parts = n.split('.');
+      var whole = parts[0].replace(/(\d)(?=(\d\d\d)+(?!\d))/g, '$1' + thousands);
+      return whole + (parts[1] ? decimal + parts[1] : '');
+    }
+    var value;
+    switch (key) {
+      case 'amount_no_decimals': value = build(0); break;
+      case 'amount_with_comma_separator': value = build(2, '.', ','); break;
+      case 'amount_no_decimals_with_comma_separator': value = build(0, '.', ','); break;
+      default: value = build(2);
+    }
+    return fmt.replace(/\{\{\s*\w+\s*\}\}/, value);
+  }
+
+  var root = document.querySelector('[data-so-cartdrawer]');
+  if (!root) return;
+  var itemsEl = root.querySelector('[data-so-items]');
+  var emptyEl = root.querySelector('[data-so-empty]');
+  var extrasEl = root.querySelector('[data-so-extras]');
+  var footEl = root.querySelector('[data-so-foot]');
+  var subtotalEl = root.querySelector('[data-so-subtotal]');
+  var countEl = root.querySelector('[data-so-count]');
+  var busy = false;
+
+  // Estimated delivery date computed from the live date so page-cache never freezes a past date.
+  var deliverEl = root.querySelector('[data-so-cart-deliver]');
+  if (deliverEl) {
+    var _ld = parseInt(deliverEl.getAttribute('data-lead-days'), 10); if (isNaN(_ld)) _ld = 4;
+    var _dd = new Date(); _dd.setDate(_dd.getDate() + _ld);
+    try { deliverEl.textContent = _dd.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); } catch (e) {}
+  }
+
+  function setCount(n) {
+    if (countEl) countEl.textContent = n;
+    document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = n; });
+  }
+
+  // GATED: render custom jewellery line-item details ONLY for lines that carry the
+  // `_sj_category` marker. Returns '' for every other line (ordinary products and
+  // Rakhi items), so their markup stays completely unchanged. Values are escaped.
+  function sjEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sjSpec(item) {
+    var p = item.properties || {};
+    if (!p._sj_category) { return ''; }
+    var rows = [['Category', p['Category']], ['Name', p['Name']], ['Font', p['Font']], ['Chain', p['Chain']], ['Length / Size', p['Length']], ['Design ID', p['Configuration ID']]];
+    var body = rows.filter(function (r) { return r[1]; }).map(function (r) {
+      return '<div class="so-sj-row"><span>' + sjEsc(r[0]) + '</span><span>' + sjEsc(r[1]) + '</span></div>';
+    }).join('');
+    var link = p['_preview_url'] ? '<a class="so-sj-preview" href="' + sjEsc(p['_preview_url']) + '" target="_blank" rel="noopener">View your design</a>' : '';
+    return '<div class="so-sj-spec">' + body + link + '</div>';
+  }
+
+  function rowHTML(item) {
+    var opts = (item.options_with_values || []).filter(function (o) {
+      return o.value && o.value !== 'Default Title';
+    }).map(function (o) { return o.value; }).join(' / ');
+    var img = item.image
+      ? '<img src="' + item.image.replace(/(\.[a-z]+)(\?|$)/i, '_160x160$1$2') + '" alt="" loading="lazy">'
+      : '';
+    return '' +
+      '<div class="so-cartdrawer__item" data-key="' + item.key + '">' +
+        '<a class="so-cartdrawer__thumb" href="' + item.url + '">' + img + '</a>' +
+        '<div class="so-cartdrawer__info">' +
+          '<a class="so-cartdrawer__name" href="' + item.url + '">' + item.product_title + '</a>' +
+          (opts ? '<div class="so-cartdrawer__opts">' + opts + '</div>' : '') +
+          sjSpec(item) +
+          '<div class="so-cartdrawer__qty" data-key="' + item.key + '">' +
+            '<button type="button" class="so-cartdrawer__qbtn" data-so-step="-1" aria-label="Decrease quantity">&minus;</button>' +
+            '<span class="so-cartdrawer__qn">' + item.quantity + '</span>' +
+            '<button type="button" class="so-cartdrawer__qbtn" data-so-step="1" aria-label="Increase quantity">+</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="so-cartdrawer__right">' +
+          '<button type="button" class="so-cartdrawer__trash" data-so-remove aria-label="Remove item">' +
+            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>' +
+          '</button>' +
+          '<div class="so-cartdrawer__price">' + formatMoney(item.final_line_price) + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function render(cart) {
+    setCount(cart.item_count);
+    if (subtotalEl) subtotalEl.innerHTML = formatMoney(cart.total_price);
+    if (cart.item_count === 0) {
+      itemsEl.innerHTML = '';
+      if (emptyEl) emptyEl.hidden = false;
+      if (extrasEl) extrasEl.style.display = 'none';
+      if (footEl) footEl.style.display = 'none';
+      return;
+    }
+    if (emptyEl) emptyEl.hidden = true;
+    if (extrasEl) extrasEl.style.display = '';
+    if (footEl) footEl.style.display = '';
+    itemsEl.innerHTML = cart.items.map(rowHTML).join('');
+  }
+
+  function fetchCart() {
+    return fetch('/cart.js', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); }).then(render);
+  }
+
+  function changeLine(key, quantity) {
+    if (busy) return; busy = true; root.classList.add('is-loading');
+    fetch('/cart/change.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ id: key, quantity: quantity })
+    }).then(function (r) { return r.json(); }).then(function (cart) {
+      render(cart); busy = false; root.classList.remove('is-loading');
+    }).catch(function () { busy = false; root.classList.remove('is-loading'); });
+  }
+
+  function addAddon(variantId, card) {
+    if (busy || !variantId) return;
+    if (card && card.classList.contains('is-added')) return;
+    busy = true; root.classList.add('is-loading');
+    fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, body: j }; });
+    }).then(function (res) {
+      if (!res.ok) { busy = false; root.classList.remove('is-loading'); return; }
+      // refresh drawer items + subtotal + count + badge from the live cart
+      return fetchCart().then(function () {
+        busy = false; root.classList.remove('is-loading');
+        if (card) { card.classList.add('is-added'); card.setAttribute('aria-disabled', 'true'); }
+      });
+    }).catch(function () { busy = false; root.classList.remove('is-loading'); });
+  }
+
+  function open() {
+    fetchCart();
+    root.classList.add('is-open');
+    root.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('so-cartdrawer-open');
+  }
+  function close() {
+    root.classList.remove('is-open');
+    root.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('so-cartdrawer-open');
+    // release any scroll-lock the stock cart left behind
+    document.body.classList.remove('drawer--open');
+    var legacy = document.querySelector('.js-drawer.drawer--right');
+    if (legacy) legacy.classList.remove('drawer--open');
+  }
+
+  // open triggers: cart icon (intercept so the app drawer never opens) + add-to-cart event
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('.js-header-cart, .header-cart__link, [data-so-cart-open]');
+    if (trigger) { e.preventDefault(); e.stopImmediatePropagation(); open(); return; }
+    if (e.target.closest('[data-so-cartdrawer-close]')) { e.preventDefault(); close(); return; }
+    var step = e.target.closest('[data-so-step]');
+    if (step) {
+      var wrap = step.closest('.so-cartdrawer__qty');
+      var cur = parseInt(wrap.querySelector('.so-cartdrawer__qn').textContent, 10) || 0;
+      changeLine(wrap.getAttribute('data-key'), Math.max(0, cur + parseInt(step.getAttribute('data-so-step'), 10)));
+      return;
+    }
+    var rm = e.target.closest('[data-so-remove]');
+    if (rm) { changeLine(rm.closest('.so-cartdrawer__item').getAttribute('data-key'), 0); return; }
+    var addon = e.target.closest('[data-so-addon-variant]');
+    if (addon) { e.preventDefault(); addAddon(addon.getAttribute('data-so-addon-variant'), addon); return; }
+    /* checkout is a native name="checkout" form submit (intercepted by Breeze) — not handled here */
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Enter' || e.key === ' ') {
+      var addon = e.target.closest && e.target.closest('[data-so-addon-variant]');
+      if (addon) { e.preventDefault(); addAddon(addon.getAttribute('data-so-addon-variant'), addon); }
+    }
+  });
+
+  // the theme fires `drawer.open` on <body> after an ajax add-to-cart — reuse it to open our drawer.
+  // jQuery may load after this script, so poll until it is available before binding.
+  (function bindAddToCart() {
+    if (window.jQuery) { window.jQuery('body').on('drawer.open', function () { open(); }); }
+    else { setTimeout(bindAddToCart, 200); }
+  })();
+})();
+{% endraw %}
+</script>

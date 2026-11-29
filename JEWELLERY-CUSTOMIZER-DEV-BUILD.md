@@ -43,3 +43,28 @@ All three category flows · 4-font selector (incl. script casing) · chain + len
 - Enabling **real Add to Cart** (currently hard-disabled in dev).
 - Gated **cart-drawer** property/preview rendering (not yet applied) + end-to-end order/Admin verification.
 - A visual render **on Shopify** still needs the DEV preview page published (declined) — local Playwright stands in for now.
+
+---
+
+## M6 — Gated cart-drawer enhancement (29 Nov 2026)
+**DEV theme commit:** `76ae2f7f` · **Changed file:** `snippets/so-cart-drawer.liquid` (the one shared file; DEV theme only).
+
+### What changed (strictly additive, gated)
+- Added `sjSpec(item)` + `sjEsc()` in the drawer JS, and a call to `sjSpec(item)` inside `rowHTML()`. It returns `''` unless the line's `item.properties._sj_category` is present, so only jewellery lines get extra markup.
+- Jewellery lines now show **Category, Name, Font, Chain, Length/Size, Design ID (Configuration ID)** + a **"View your design"** link to `_preview_url`. Underscore-prefixed properties are never displayed; all values HTML-escaped.
+- Added a `<style>` block using only new `.so-sj-*` classes (no existing selector touched).
+
+### Safety / isolation
+- Baseline reproduced and verified (`7eeaf2c9…`) before editing; new file hash `1cec9359…` (deployed hash matches).
+- Rakhi lines (carry `_rakhi_bundle`, no `_sj_category`) and ordinary products render byte-for-byte as before.
+- Live theme's `so-cart-drawer.liquid` untouched (only the DEV theme copy changed).
+- Real Add to Cart stays disabled in dev mock mode — no cart POST, checkout, payment or order creation was performed; the gating was tested against a **stubbed** `/cart.js`, not a live cart.
+
+### Verification — local Playwright, 14/14 PASS, 0 console errors
+Drove the real drawer JS with a stubbed `/cart.js` holding a jewellery line, a Rakhi line, an ordinary line, and an XSS-probe jewellery line:
+- 4 lines render; jewellery line shows one `.so-sj-spec` with all six fields + correct preview `href`; underscore props hidden; product title + qty still render.
+- **Rakhi line has no `.so-sj-spec`** (unchanged); **ordinary line has no `.so-sj-spec`** (unchanged, qty 2 intact).
+- Malicious `Name` (`<img onerror=…>`) is escaped — no `<img>` injected, `onerror` never executed.
+
+### Still pending (M5/real-data)
+Enabling real Add to Cart + verifying the drawer against a **real** cart line (needs real products/variants). The gating is proven in isolation; the real end-to-end cart→Admin path comes with M5.
